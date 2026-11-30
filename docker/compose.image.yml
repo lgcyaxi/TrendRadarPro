@@ -1,4 +1,4 @@
-# Uses the published image; set TRENDRADAR_IMAGE to pin a version, e.g. ghcr.io/lgcyaxi/trendradarpro:0.1.0.
+# Uses the published image; set TRENDRADAR_IMAGE to pin a version, e.g. ghcr.io/lgcyaxi/trendradarpro:v0.1.0.
 services:
   trendradar:
     image: ${TRENDRADAR_IMAGE:-ghcr.io/lgcyaxi/trendradarpro:latest}
