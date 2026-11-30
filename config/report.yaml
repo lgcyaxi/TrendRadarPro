@@ -1,0 +1,32 @@
+# Report appearance + scoring.
+mode: "daily" # daily | current | incremental
+display_mode: "keyword" # keyword | platform
+rank_threshold: 3
+max_news_per_keyword: 20
+sort_by_position_first: false
+
+region_order: ["new_items", "hotlist", "rss", "standalone", "ai_analysis"]
+regions:
+  new_items: true
+  hotlist: true
+  rss: true
+  standalone: false
+  ai_analysis: false
+
+standalone:
+  hotlist: false
+  rss: false
+
+weight:
+  rank: 0.4
+  frequency: 0.3
+  hotness: 0.3
+
+# Bounded article-body enrichment for AI analysis. Off by default.
+article_fetching:
+  enabled: false
+  max_articles: 5
+  rank_limit: 10
+  timeout_ms: 10000
+  max_body_bytes: 200000
+  request_interval_ms: 500

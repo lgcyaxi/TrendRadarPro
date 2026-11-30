@@ -1,0 +1,24 @@
+# Optional separately installed executable packages. Disabled by default.
+plugins: []
+
+# After installing a pinned JSON source plugin:
+# plugins:
+#   - package: "@trendradarpro/plugin-json-source"
+#     config:
+#       sources:
+#         - id: research
+#           name: Research feed
+#           endpoint: "https://example.com/news.json"
+#           items_path: "data.items"
+#           title_path: "title"
+#           url_path: "url"
+#         - preset: cls
+#           enabled: false  # Default platforms.yaml already includes cls-hot.
+#         - preset: xiaohongshu
+#           enabled: false  # Requires a working JSON endpoint you can use.
+#           endpoint: "https://example.com/xhs.json"
+#
+# Optional ServerChan notification package:
+#   - package: "@trendradarpro/plugin-serverchan"
+#     config:
+#       sendkey_env: SCT_SENDKEY

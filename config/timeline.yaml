@@ -1,0 +1,10 @@
+# Daemon schedule: time windows (HH:MM, in app.timezone) and which actions run in each.
+presets:
+  default:
+    description: "Collect throughout the day, analyze and push twice daily"
+    periods:
+      - { start: "00:00", end: "23:59", actions: ["collect"] }
+      - { start: "08:00", end: "09:00", actions: ["collect", "analyze", "push"] }
+      - { start: "18:00", end: "19:00", actions: ["collect", "analyze", "push"] }
+      # Optional scheduled Overview summary. `insight` is a no-op when AI is disabled.
+      # - { start: "08:30", end: "08:59", actions: ["insight"] }

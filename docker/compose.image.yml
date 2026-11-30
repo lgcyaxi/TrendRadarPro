@@ -1,0 +1,31 @@
+# Uses the published image; set TRENDRADAR_IMAGE to pin a version, e.g. ghcr.io/lgcyaxi/trendradarpro:0.1.0.
+services:
+  trendradar:
+    image: ${TRENDRADAR_IMAGE:-ghcr.io/lgcyaxi/trendradarpro:latest}
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      TRENDRADAR_HEALTH_HOST: 0.0.0.0
+      TRENDRADAR_AI_API_KEY: ${TRENDRADAR_AI_API_KEY:-}
+    volumes:
+      - ../config:/app/config:ro
+      - ../output:/app/output
+    ports:
+      - "127.0.0.1:3001:3001"
+    command: ["daemon", "--interval", "30", "--health-port", "3001"]
+
+  review:
+    image: ${TRENDRADAR_IMAGE:-ghcr.io/lgcyaxi/trendradarpro:latest}
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      TRENDRADAR_CONSOLE_MODE: review
+      TRENDRADAR_WEB_HOST: 0.0.0.0
+      TRENDRADAR_API_TOKEN: ${TRENDRADAR_API_TOKEN:?Set a random TRENDRADAR_API_TOKEN}
+      TRENDRADAR_AI_API_KEY: ${TRENDRADAR_AI_API_KEY:-}
+    volumes:
+      - ../config:/app/config:ro
+      - ../output:/app/output
+    ports:
+      - "127.0.0.1:3000:3000"
+    command: ["serve", "-p", "3000"]

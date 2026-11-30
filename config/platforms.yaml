@@ -1,0 +1,42 @@
+# Data sources: providers + hotlist platforms + RSS feeds.
+#
+# Providers define upstream API endpoints (NewsNow / OmniTrends).
+# Sources are routed to providers via the `provider` field (or the default).
+providers:
+  - id: newsnow-hosted
+    type: newsnow
+    base_url: "https://newsnow.busiyi.world"
+    enabled: true
+    default: true
+  # OmniTrends (self-hosted, more sources including international):
+  # - id: omnitrends-local
+  #   type: omnitrends
+  #   base_url: "http://localhost:20193"
+  #   enabled: false
+
+hotlist:
+  enabled: true
+  request_interval_ms: 2000
+  timeout_ms: 10000
+  max_retries: 2
+  sources:
+    - { id: "toutiao", name: "今日头条", enabled: true }
+    - { id: "weibo", name: "微博热搜", enabled: true }
+    - { id: "zhihu", name: "知乎热榜", enabled: true }
+    - { id: "baidu", name: "百度热搜", enabled: true }
+    - { id: "bilibili-hot-search", name: "哔哩哔哩", enabled: true }
+    - { id: "douyin", name: "抖音热点", enabled: true }
+    - { id: "wallstreetcn-hot", name: "华尔街见闻", enabled: true }
+    - { id: "thepaper", name: "澎湃新闻", enabled: true }
+    - { id: "cls-hot", name: "财联社", enabled: true }
+    - { id: "ifeng", name: "凤凰网", enabled: true }
+    - { id: "tieba", name: "百度贴吧", enabled: true }
+    # Example: route a source to a specific provider
+    # - { id: "bbc", name: "BBC", provider: "omnitrends-local", enabled: true }
+
+rss:
+  enabled: true
+  freshness_filter: true
+  request_interval_ms: 1000
+  feeds:
+    - { id: "hackernews", name: "Hacker News", url: "https://hnrss.org/frontpage", max_age_days: 3, enabled: true }

@@ -1,0 +1,5 @@
+# Storage. In Docker/NAS, mount data_dir as a volume to persist the DB + reports.
+backend: "local"
+local:
+  data_dir: "./output/news"
+  retention_days: 30 # `db cleanup` defaults to this

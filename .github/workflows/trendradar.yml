@@ -1,0 +1,84 @@
+name: TrendRadar
+
+# Scheduled crawl + report, published to public GitHub Pages. The report HTML,
+# data.json, CSS and text are public: do not publish private source data.
+# Times are UTC: '0 0 * * *' is 08:00 in Asia/Shanghai (UTC+8).
+on:
+  schedule:
+    - cron: '0 0 * * *'
+    - cron: '0 11 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: trendradar
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    if: github.event_name == 'workflow_dispatch' || vars.TRENDRADAR_PAGES_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    env:
+      TRENDRADAR_WEBDAV_URL: ${{ secrets.TRENDRADAR_WEBDAV_URL }}
+      TRENDRADAR_WEBDAV_USERNAME: ${{ secrets.TRENDRADAR_WEBDAV_USERNAME }}
+      TRENDRADAR_WEBDAV_PASSWORD: ${{ secrets.TRENDRADAR_WEBDAV_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+
+      # Best-effort history between ephemeral runners. GitHub may evict caches;
+      # this rolling cache is not a backup and history can disappear.
+      - name: Restore data
+        if: env.TRENDRADAR_WEBDAV_URL == '' || env.TRENDRADAR_WEBDAV_USERNAME == '' || env.TRENDRADAR_WEBDAV_PASSWORD == ''
+        uses: actions/cache@v4
+        with:
+          path: output
+          key: trendradar-data-${{ github.run_id }}
+          restore-keys: |
+            trendradar-data-
+
+      - name: Restore WebDAV backup
+        if: env.TRENDRADAR_WEBDAV_URL != '' && env.TRENDRADAR_WEBDAV_USERNAME != '' && env.TRENDRADAR_WEBDAV_PASSWORD != ''
+        run: node packages/cli/dist/index.js backup pull --allow-missing
+
+      - name: Crawl and build report
+        env:
+          # config/app.yaml drives the report timezone; TZ is a belt-and-suspenders.
+          TZ: Asia/Shanghai
+        run: |
+          node packages/cli/dist/index.js crawl
+          node packages/cli/dist/index.js report
+
+      - name: Upload WebDAV backup
+        if: env.TRENDRADAR_WEBDAV_URL != '' && env.TRENDRADAR_WEBDAV_USERNAME != '' && env.TRENDRADAR_WEBDAV_PASSWORD != ''
+        run: node packages/cli/dist/index.js backup push
+
+      - name: Assemble Pages site
+        run: node scripts/assemble-pages.mjs
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: crawl
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

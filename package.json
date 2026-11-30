@@ -1,0 +1,36 @@
+{
+  "name": "trendradar-pro",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.2",
+  "license": "AGPL-3.0-only",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "check:agent-boundary": "node scripts/check-agent-boundary.mjs",
+    "build": "pnpm -r run build",
+    "dev": "pnpm -r --parallel run dev",
+    "lint": "biome check .",
+    "lint:fix": "biome check --write .",
+    "test": "pnpm -r run test",
+    "clean": "pnpm -r run clean",
+    "crawl": "pnpm --filter @trendradar/cli run start -- crawl",
+    "report": "pnpm --filter @trendradar/cli run start -- report",
+    "push": "pnpm --filter @trendradar/cli run start -- push",
+    "start": "pnpm --filter @trendradar/cli run start -- start",
+    "daemon": "pnpm --filter @trendradar/cli run start -- daemon",
+    "mcp": "pnpm --filter @trendradar/mcp-server run start",
+    "db": "pnpm --filter @trendradar/cli run start -- db",
+    "serve": "pnpm --filter @trendradar/cli run start -- serve"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["@biomejs/biome", "better-sqlite3", "esbuild"]
+  }
+}

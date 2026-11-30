@@ -1,0 +1,52 @@
+# Notification channels. Grows as you add channels. Off until `enabled: true` AND a
+# channel is enabled. Secrets are best injected via env (TRENDRADAR_FEISHU_WEBHOOK, …).
+enabled: false
+
+channels:
+  feishu:
+    enabled: false
+    webhook_url: ""
+  dingtalk:
+    enabled: false
+    webhook_url: ""
+  wechat:
+    enabled: false
+    webhook_url: ""
+  telegram:
+    enabled: false
+    bot_token: ""
+    chat_id: ""
+  slack:
+    enabled: false
+    webhook_url: ""
+  ntfy:
+    enabled: false
+    server_url: "https://ntfy.sh"
+    topic: ""
+    token: ""
+  bark:
+    enabled: false
+    url: ""
+  webhook:
+    enabled: false
+    webhook_url: ""
+    payload_template: '{"title": "{title}", "content": "{content}"}'
+  email: # env: TRENDRADAR_SMTP_HOST/PORT/USER/PASS/FROM/TO
+    enabled: false
+    host: ""
+    port: 587
+    secure: false
+    user: ""
+    pass: ""
+    from: ""
+    to: ""
+
+batch:
+  send_interval_ms: 1000
+
+# Separate alert after collection; requires enabled: true and a notification channel.
+breakout:
+  enabled: false
+  min_gain: 10
+  max_rank: 10
+  max_items: 3

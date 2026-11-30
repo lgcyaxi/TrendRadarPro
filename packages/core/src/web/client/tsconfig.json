@@ -1,0 +1,14 @@
+{
+  "//": "Browser slice — DOM lib, not node. Type-checked separately from the node",
+  "//2": "library and built by the iife target in tsup.config.ts. esbuild does the",
+  "//3": "actual bundling, so this config is noEmit (type-check only).",
+  "extends": "../../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "noUncheckedIndexedAccess": false,
+    "noEmit": true,
+    "rootDir": ".",
+    "outDir": "./.tsbuild"
+  },
+  "include": ["main.ts"]
+}

@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+.*
+**/dist
+*.tsbuildinfo
+output
+_clone_*
+docs/*
+!docs/LICENSE-GPL-3.0
+*.log
+.DS_Store
+.claude
+.env
+.env.local
+coverage

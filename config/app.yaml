@@ -1,0 +1,3 @@
+# Global app settings.
+timezone: "Asia/Shanghai" # IANA tz; drives crawl date, schedule, report time
+log_level: "info" # debug | info | warn | error

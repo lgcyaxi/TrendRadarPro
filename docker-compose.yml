@@ -1,0 +1,63 @@
+# TrendRadar Pro — self-hosted (NAS / server).
+# Docker supervises the process (restart on crash + on boot); no PM2 needed.
+#
+#   docker compose up -d           # start the daemon
+#   docker compose run --rm trendradar crawl   # one-shot crawl
+#   docker compose logs -f         # follow logs
+#
+services:
+  trendradar:
+    build: .
+    # Or use a prebuilt image instead of building locally:
+    # image: ghcr.io/<your-name>/trendradarpro:latest
+    container_name: trendradar
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      TRENDRADAR_HEALTH_HOST: 0.0.0.0
+      TRENDRADAR_AI_API_KEY: ${TRENDRADAR_AI_API_KEY:-}
+      # Only needed if you expose the dashboard on the LAN (see the dashboard service below):
+      # TRENDRADAR_API_TOKEN: "change-me-to-a-long-random-string"
+    volumes:
+      - ./config:/app/config # your YAML config + keywords.txt (edit on the host)
+      - ./output:/app/output # SQLite DB + generated reports (persisted)
+    # Daemon health endpoint, published to loopback only.
+    ports:
+      - "127.0.0.1:3001:3001"
+    command: ["daemon", "--interval", "30", "--health-port", "3001"]
+
+  # Public/shared review console. It intentionally exposes only reading views.
+  review:
+    build: .
+    container_name: trendradar-review
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+      TRENDRADAR_CONSOLE_MODE: review
+      TRENDRADAR_WEB_HOST: 0.0.0.0
+      TRENDRADAR_API_TOKEN: ${TRENDRADAR_API_TOKEN:?Set a random TRENDRADAR_API_TOKEN in .env}
+      TRENDRADAR_AI_API_KEY: ${TRENDRADAR_AI_API_KEY:-}
+    volumes:
+      - ./config:/app/config:ro
+      - ./output:/app/output
+    ports:
+      - "127.0.0.1:3000:3000"
+    command: ["serve", "-p", "3000"]
+
+  admin:
+    profiles: [admin]
+    build: .
+    restart: unless-stopped
+    environment:
+      TRENDRADAR_CONSOLE_MODE: admin
+      TRENDRADAR_WEB_HOST: 0.0.0.0
+      TRENDRADAR_API_TOKEN: ${TRENDRADAR_ADMIN_TOKEN:?Set a distinct random TRENDRADAR_ADMIN_TOKEN in .env}
+      TRENDRADAR_ALLOW_CONFIG_WRITE: "true"
+      TRENDRADAR_ALLOW_DB_WRITE: "true"
+      TRENDRADAR_AI_API_KEY: ${TRENDRADAR_AI_API_KEY:-}
+    volumes:
+      - ./config:/app/config
+      - ./output:/app/output
+    ports:
+      - "127.0.0.1:3002:3000"
+    command: ["serve", "-p", "3000"]

@@ -1,0 +1,30 @@
+TrendRadarPro
+Copyright (c) TrendRadarPro contributors
+
+TrendRadarPro is a TypeScript implementation inspired by sansan0/TrendRadar
+(https://github.com/sansan0/TrendRadar), which is distributed under GPL-3.0.
+Its keyword format and project concepts are acknowledged here. Upstream
+copyright and license notices remain applicable to any upstream material.
+
+License map:
+- packages/cli/**, packages/core/** (except the UI paths below),
+  packages/mcp-server/**, scripts/** and TypeScript/build configuration:
+  new implementation, AGPL-3.0-only.
+- packages/core/src/report/templates/**, packages/core/src/web/client/main.ts
+  and packages/core/src/web/dashboard.ts: new UI implementation,
+  AGPL-3.0-only; template provenance requires maintainer confirmation.
+- config/**, .env.example, Dockerfile, docker-compose.yml and .github/workflows/**:
+  new configuration, AGPL-3.0-only; sample provenance requires confirmation.
+- README.md, docs/**, packages/plugins/**, AGENTS.md and CLAUDE.md: new documentation,
+  AGPL-3.0-only, except any upstream material retaining its own terms.
+- LICENSE and package manifests: project license metadata; LICENSE contains
+  the AGPL-3.0 text and manifests declare AGPL-3.0-only.
+- packages/core/src/crawler/providers.ts: AGPL-3.0-only API interoperability;
+  NewsNow and OmniTrends source code is not bundled. Service and data terms
+  apply independently.
+
+The combined project is distributed under AGPL-3.0-only. Where GPL-3.0 and
+AGPL-3.0 material are combined, section 13 permits conveyance of the combination;
+GPL-covered material retains its GPL terms and notices and is not relicensed.
+Third-party dependency notices are in THIRD_PARTY_NOTICES.md. Provenance and
+license compatibility remain subject to maintainer review before publication.

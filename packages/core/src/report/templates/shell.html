@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrendRadar — {{date}}</title>
+  <link rel="stylesheet" href="../report.css">
+  <script>
+  (function() {
+    var saved = localStorage.getItem('tr-theme');
+    if (saved) { document.documentElement.setAttribute('data-theme', saved); return; }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+      document.documentElement.setAttribute('data-theme', 'light'); return;
+    }
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.setAttribute('data-theme', 'dark'); return;
+    }
+    var hour = new Date().getHours();
+    document.documentElement.setAttribute('data-theme', (hour >= 6 && hour < 18) ? 'light' : 'dark');
+  })();
+  </script>
+</head>
+<body>
+<button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme"></button>
+<div class="report" id="app">
+  <div class="loading">加载中...</div>
+</div>
+<script>
+(function() {
+  var MOON = '\u{1F319}';
+  var SUN = '\u2600\uFE0F';
+  var btn = document.getElementById('theme-toggle');
+
+  function getTheme() {
+    return document.documentElement.getAttribute('data-theme') || 'dark';
+  }
+
+  function updateIcon() {
+    btn.textContent = getTheme() === 'dark' ? SUN : MOON;
+  }
+
+  btn.addEventListener('click', function() {
+    var next = getTheme() === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    localStorage.setItem('tr-theme', next);
+    updateIcon();
+  });
+
+  updateIcon();
+
+  function h(tag, attrs, children) {
+    var el = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === 'className') el.className = attrs[k];
+      else if (k === 'textContent') el.textContent = attrs[k];
+      else if (k === 'innerHTML') el.innerHTML = attrs[k];
+      else el.setAttribute(k, attrs[k]);
+    }
+    if (children) for (var i = 0; i < children.length; i++) {
+      if (typeof children[i] === 'string') el.appendChild(document.createTextNode(children[i]));
+      else if (children[i]) el.appendChild(children[i]);
+    }
+    return el;
+  }
+
+  // Only allow http(s) links; neutralize javascript:/data: URLs from upstream items.
+  function safeUrl(u) {
+    if (!u || typeof u !== 'string') return '#';
+    var s = u.trim().toLowerCase();
+    return (s.indexOf('http://') === 0 || s.indexOf('https://') === 0) ? u : '#';
+  }
+
+  function bestRank(item) {
+    if (!item.ranks || item.ranks.length === 0) return null;
+    return Math.min.apply(null, item.ranks);
+  }
+
+  function rankClass(item) {
+    var r = bestRank(item);
+    if (r === 1) return 'top1';
+    if (r === 2) return 'top2';
+    if (r === 3) return 'top3';
+    return '';
+  }
+
+  function trendArrow(item) {
+    if (!item.ranks || item.ranks.length < 2) return '';
+    var first = item.ranks[0], last = item.ranks[item.ranks.length - 1];
+    if (last < first) return '\u2191';
+    if (last > first) return '\u2193';
+    return '\u2194';
+  }
+
+  function trendClass(item) {
+    if (!item.ranks || item.ranks.length < 2) return '';
+    var first = item.ranks[0], last = item.ranks[item.ranks.length - 1];
+    if (last < first) return 'trend-up';
+    if (last > first) return 'trend-down';
+    return 'trend-stable';
+  }
+
+  function sectionItemCount(section) {
+    var count = 0;
+    if (section.groups) for (var i = 0; i < section.groups.length; i++) {
+      count += (section.groups[i].items || []).length;
+    }
+    return count;
+  }
+
+  function renderHeader(data) {
+    return h('header', { className: 'report-header' }, [
+      h('h1', { textContent: 'TrendRadar ' + data.modeLabel }),
+      h('div', { className: 'meta' }, [
+        h('span', { textContent: data.date }),
+        h('span', { textContent: ' \u00b7 ' }),
+        h('span', { textContent: data.stats.crawlTime }),
+        h('span', { textContent: ' \u00b7 ' }),
+        h('span', { textContent: data.displayMode + ' \u89c6\u56fe' })
+      ]),
+      h('div', { className: 'stats-bar' }, [
+        renderStat(data.stats.totalPlatforms, '\u5e73\u53f0'),
+        renderStat(data.stats.totalItems, '\u6761\u76ee'),
+        renderStat(data.stats.totalKeywords, '\u5173\u952e\u8bcd'),
+        renderStat(data.stats.newItems, '\u65b0\u589e')
+      ])
+    ]);
+  }
+
+  function renderStat(value, label) {
+    return h('div', { className: 'stat-item' }, [
+      h('div', { className: 'stat-value', textContent: String(value) }),
+      h('div', { className: 'stat-label', textContent: label })
+    ]);
+  }
+
+  function renderItem(item) {
+    var rank = bestRank(item);
+    var children = [];
+
+    if (rank !== null) {
+      children.push(h('div', { className: 'item-rank ' + rankClass(item), textContent: String(rank) }));
+    }
+
+    var metaChildren = [
+      h('span', { className: 'tag tag-source', textContent: item.sourceName || item.feedName || '' })
+    ];
+    if (item.isNew) metaChildren.push(h('span', { className: 'tag tag-new', textContent: 'NEW' }));
+    if (rank !== null && rank <= 3) metaChildren.push(h('span', { className: 'tag tag-hot', textContent: 'HOT' }));
+    if (item.timeDisplay) metaChildren.push(h('span', { textContent: item.timeDisplay }));
+
+    var arrow = trendArrow(item);
+    if (arrow) metaChildren.push(h('span', { className: 'trend-arrow ' + trendClass(item), textContent: arrow }));
+
+    children.push(h('div', { className: 'item-body' }, [
+      h('div', { className: 'item-title' }, [
+        h('a', { href: safeUrl(item.url), target: '_blank', rel: 'noopener', textContent: item.title })
+      ]),
+      h('div', { className: 'item-meta' }, metaChildren)
+    ]));
+
+    return h('div', { className: 'item' }, children);
+  }
+
+  function renderSection(section) {
+    var count = sectionItemCount(section);
+    if (count === 0 && section.region !== 'ai_analysis') return null;
+
+    var sectionEl = h('section', { className: 'section', id: 'region-' + section.region });
+
+    sectionEl.appendChild(h('div', { className: 'section-header' }, [
+      h('span', { className: 'emoji', textContent: section.emoji || '' }),
+      h('h2', { textContent: section.title }),
+      h('span', { className: 'count', textContent: count + ' \u6761' })
+    ]));
+
+    if (section.region === 'ai_analysis' && section.groups && section.groups[0]) {
+      var aiText = section.groups[0].items && section.groups[0].items[0] ? section.groups[0].items[0].title : '';
+      sectionEl.appendChild(h('div', { className: 'ai-content', innerHTML: aiText }));
+      return sectionEl;
+    }
+
+    if (section.groups) {
+      for (var g = 0; g < section.groups.length; g++) {
+        var group = section.groups[g];
+        var groupEl = h('div', { className: 'group' });
+        groupEl.appendChild(h('div', { className: 'group-header' }, [
+          h('h3', { textContent: group.name }),
+          h('span', { className: 'badge', textContent: String((group.items || []).length) })
+        ]));
+        if (group.items) {
+          for (var i = 0; i < group.items.length; i++) {
+            groupEl.appendChild(renderItem(group.items[i]));
+          }
+        }
+        sectionEl.appendChild(groupEl);
+      }
+    }
+
+    return sectionEl;
+  }
+
+  function render(data) {
+    var app = document.getElementById('app');
+    app.innerHTML = '';
+
+    app.appendChild(renderHeader(data));
+
+    if (data.sections) {
+      for (var s = 0; s < data.sections.length; s++) {
+        var el = renderSection(data.sections[s]);
+        if (el) app.appendChild(el);
+      }
+    }
+
+    app.appendChild(h('footer', { className: 'report-footer',
+      textContent: '\u7531 TrendRadarPro \u751f\u6210 \u00b7 ' + data.date + ' ' + data.stats.crawlTime
+    }));
+  }
+
+  fetch('./data.json')
+    .then(function(r) { return r.json(); })
+    .then(render)
+    .catch(function(err) {
+      document.getElementById('app').innerHTML =
+        '<div style="color:#ef4444;padding:40px;text-align:center">' +
+        '<h2>Failed to load report data</h2><p>' + err.message + '</p></div>';
+    });
+})();
+</script>
+</body>
+</html>

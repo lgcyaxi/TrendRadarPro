@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "composite": true,
+    "outDir": "dist",
+    "rootDir": "src"
+  },
+  "include": ["src"],
+  "//": "src/web/client is the browser slice (DOM lib, own tsconfig + tsup iife target).",
+  "//2": "Node code never imports it (the built bundle is read at runtime), so it is",
+  "//3": "excluded from this node compile.",
+  "exclude": ["node_modules", "dist", "src/web/client"]
+}

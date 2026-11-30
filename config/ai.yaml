@@ -1,0 +1,24 @@
+# AI analysis / translation (off by default). Put the key in env: TRENDRADAR_AI_API_KEY.
+provider: "deepseek"
+model: "deepseek-chat"
+api_key: ""
+api_base: "https://api.deepseek.com/v1"
+timeout_ms: 30000
+temperature: 0.7
+max_tokens: 4096
+
+analysis:
+  enabled: false
+  language: "zh-CN"
+  prompt_file: "config/ai_analysis_prompt.txt"
+  mode: "full"
+  max_news: 50
+  include_rss: true
+  include_standalone: false
+  # Scheduled `insight` actions: reuse the day's snapshot or generate every cycle.
+  schedule_cadence: "once_daily"
+
+translation:
+  enabled: false
+  language: "zh-CN"
+  prompt_file: "config/ai_translation_prompt.txt"

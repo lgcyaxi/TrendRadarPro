@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build output
+dist/
+*.tsbuildinfo
+
+# Docker image build artifacts (docker save tarballs for offline NAS transfer)
+docker/build/
+*.tar
+
+# Runtime output
+output/
+
+# Environment
+.env
+.env.local
+.env.*
+!.env.example
+_site/
+.playwright-cli/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+!.vscode/settings.json
+.idea/
+
+# Logs
+*.log
+
+# Test coverage
+coverage/
+
+# Generated cache
+.cache/
+
+# Persistent linked worktrees
+.worktree/
+
+# Cloned repos (reference only)
+_clone_*/
+/.claude
+
+# Playwright MCP artifacts
+.playwright-mcp/
