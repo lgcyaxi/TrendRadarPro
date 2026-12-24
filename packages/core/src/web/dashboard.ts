@@ -91,6 +91,7 @@ body[data-console="review"] #page-system { display: none; }
 .main { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
 .page { display: none; }
 .page.active { display: block; }
+.page:focus { outline: none; }
 .page-header { margin-bottom: 1rem; }
 .page-header h2 { font-size: 1.15rem; }
 .page-header p { margin-top: .25rem; color: var(--text2); font-size: .85rem; }

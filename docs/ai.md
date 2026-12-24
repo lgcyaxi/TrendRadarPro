@@ -38,11 +38,11 @@ DeepSeek：
 
 ```yaml
 # config/ai.yaml
-model: deepseek-chat
-api_base: https://api.deepseek.com/v1
+model: deepseek-flash
+api_base: https://api.deepseek.com
 temperature: 0.7
-max_tokens: 4096
-timeout_ms: 30000
+max_tokens: 16384
+timeout_ms: 180000
 analysis:
   enabled: true
   language: zh-CN
@@ -79,18 +79,24 @@ OpenAI 将 `api_base` 改为 `https://api.openai.com/v1`，`model` 改为你的�
 
 设置环境变量即可切换内置 profile，无需手写 Base URL 和默认模型：
 
-| `TRENDRADAR_AI_PROVIDER` | 默认 Base URL | 默认模型 |
-| --- | --- | --- |
-| `deepseek` | `https://api.deepseek.com/v1` | `deepseek-chat` |
-| `kimi` | `https://api.moonshot.cn/v1` | `kimi-k2` |
-| `glm` | `https://api.z.ai/api/paas/v4` | `glm-4.6` |
-| `minimax` | `https://api.minimax.io/v1` | `MiniMax-M2.5` |
-| `custom` | 使用 `config/ai.yaml` | 使用 `config/ai.yaml` |
+| `TRENDRADAR_AI_PROVIDER` | 默认 Base URL | 默认模型 | 官方模型列表 |
+| --- | --- | --- | --- |
+| `deepseek` | `https://api.deepseek.com` | `deepseek-flash` | [DeepSeek](https://api-docs.deepseek.com/quick_start/pricing) |
+| `kimi` | `https://api.moonshot.cn/v1` | `kimi-k3.1-pro` | [Kimi](https://platform.kimi.com/docs/models) |
+| `glm` | `https://api.z.ai/api/paas/v4` | `glm-4.6` | [Z.ai](https://docs.z.ai/api-reference/llm/chat-completion) |
+| `minimax` | `https://api.minimax.io/v1` | `MiniMax-M3.1-Flash` | [MiniMax](https://platform.minimax.io/docs/faq/models) |
+| `custom` | 使用 `config/ai.yaml` | 使用 `config/ai.yaml` | |
 
 ```env
 TRENDRADAR_AI_PROVIDER=kimi
 TRENDRADAR_AI_API_KEY=your-key
 ```
+
+模型名于 2026-12-24 按官方列表核对。服务商会停用旧名称，遇到时用 `TRENDRADAR_AI_MODEL` 换成列表里的现行名称。
+
+`kimi` 和 `minimax` 的模型总是先思考再回答，温度也固定，Kimi 收到其他温度会报错。选用这两个 profile 时，请求不带 `temperature`，`max_tokens` 的值以 `max_completion_tokens` 发送，并把 `reasoning_effort` 设为 `low`，缩短等待。`custom` 没有这些调整，因此连接这两家时请选用对应的 profile。
+
+从旧版本升级并保留自己的 `config/ai.yaml` 时，请把其中的 `timeout_ms` 和 `max_tokens` 调到下文的默认值。原来的 30000 和 4096 对先思考再回答的模型不够用。
 
 如需本地服务或非默认模型，再显式覆盖：
 
@@ -104,12 +110,12 @@ TRENDRADAR_AI_MODEL=deepseek-v4-flash
 
 | 参数 | 默认值 | 说明 |
 | --- | --- | --- |
-| `model` | `deepseek-chat` | 请求体中的模型名 |
+| `model` | `deepseek-flash` | 请求体中的模型名 |
 | `api_key` | 空 | 建议用环境变量 |
-| `api_base` | DeepSeek v1 | 不带末尾 `/chat/completions` |
-| `timeout_ms` | 30000 | 请求超时 |
-| `temperature` | 0.7 | 采样温度，0–2 |
-| `max_tokens` | 4096 | 最大输出 token |
+| `api_base` | `https://api.deepseek.com` | 不带末尾 `/chat/completions` |
+| `timeout_ms` | 180000 | 一次请求最长等待的毫秒数 |
+| `temperature` | 0.7 | 采样温度，0–2；`kimi` 和 `minimax` 不发送 |
+| `max_tokens` | 16384 | 最大输出 token，包含思考过程；上下文较小的本地模型需要调低 |
 | `analysis.enabled` | false | 是否调用 AI |
 | `analysis.language` | `zh-CN` | 要求模型响应的语言 |
 | `analysis.mode` | `full` | 配置已传入接口；当前内置提示词不区分实现 |
@@ -149,4 +155,6 @@ AI 未启用或 API key 缺失时，该动作会跳过，不影响抓取。Revie
 | 请求 404 | `api_base` 写到了错误层级；不要包含 `/chat/completions` |
 | HTML 没有 AI 区域 | `regions.ai_analysis` 是否开启，报告是否生成成功 |
 | 超时 | 网络连通性、模型响应时间、`timeout_ms` |
+| 日志提示 `no text in the answer (finish_reason: length)` | 模型在思考时用完了 `max_tokens`，调大后重试 |
+| 提示模型不存在 | 该名称已停用，按官方模型列表更换 |
 | 余额/限流 | 查看日志中的 `AI API error` 状态码和响应 |

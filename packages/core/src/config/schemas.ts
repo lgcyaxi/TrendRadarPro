@@ -120,23 +120,24 @@ export const storageSchema = z.object({
 
 // --- ai.yaml ---
 
+// Names as listed in each provider's documentation; the pages are linked in docs/ai.md.
 export const AI_PROVIDER_PROFILES = {
-  deepseek: { api_base: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
-  kimi: { api_base: 'https://api.moonshot.cn/v1', model: 'kimi-k2' },
+  deepseek: { api_base: 'https://api.deepseek.com', model: 'deepseek-flash' },
+  kimi: { api_base: 'https://api.moonshot.cn/v1', model: 'kimi-k3.1-pro' },
   glm: { api_base: 'https://api.z.ai/api/paas/v4', model: 'glm-4.6' },
-  minimax: { api_base: 'https://api.minimax.io/v1', model: 'MiniMax-M2.5' },
+  minimax: { api_base: 'https://api.minimax.io/v1', model: 'MiniMax-M3.1-Flash' },
 } as const;
 
 export type AIProviderProfile = keyof typeof AI_PROVIDER_PROFILES;
 
 export const aiSchema = z.object({
   provider: z.enum(['deepseek', 'kimi', 'glm', 'minimax', 'custom']).default('custom'),
-  model: z.string().default('deepseek-chat'),
+  model: z.string().default('deepseek-flash'),
   api_key: z.string().default(''),
-  api_base: z.string().default('https://api.deepseek.com/v1'),
-  timeout_ms: z.number().int().positive().default(30000),
+  api_base: z.string().default('https://api.deepseek.com'),
+  timeout_ms: z.number().int().positive().default(180_000),
   temperature: z.number().min(0).max(2).default(0.7),
-  max_tokens: z.number().int().positive().default(4096),
+  max_tokens: z.number().int().positive().default(16_384),
   analysis: z
     .object({
       enabled: z.boolean().default(false),

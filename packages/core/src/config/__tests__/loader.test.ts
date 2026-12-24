@@ -31,7 +31,7 @@ describe('loadConfig', () => {
     expect(config.platforms.hotlist.enabled).toBe(true);
     expect(config.report.weight.rank).toBe(0.4);
     expect(config.storage.backend).toBe('local');
-    expect(config.ai.model).toBe('deepseek-chat');
+    expect(config.ai.model).toBe('deepseek-flash');
     expect(config.ai.analysis.scheduleCadence).toBe('once_daily');
     expect(config.notification.enabled).toBe(false);
     expect(config.keywords.globalFilters).toEqual([]);
@@ -116,7 +116,7 @@ describe('loadConfig', () => {
     let config = loadConfig(TEST_DIR);
     expect(config.ai.provider).toBe('kimi');
     expect(config.ai.apiBase).toBe('https://api.moonshot.cn/v1');
-    expect(config.ai.model).toBe('kimi-k2');
+    expect(config.ai.model).toBe('kimi-k3.1-pro');
 
     process.env.TRENDRADAR_AI_PROVIDER = 'minimax';
     process.env.TRENDRADAR_AI_MODEL = 'custom-minimax-model';

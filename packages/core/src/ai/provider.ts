@@ -24,6 +24,17 @@ const DEFAULT_SYSTEM_PROMPT = `你是一位专业的新闻分析师。请分析�
 
 要求：使用与新闻语言一致的输出语言；事实必须来自输入；不要编造数据；保留必要的平台上下文；每条不超过 3 行。`;
 
+/**
+ * The Kimi and MiniMax models always think, at full effort unless asked for less,
+ * and have a fixed temperature: Kimi answers any other value with an error.
+ */
+function generationFields({ provider, temperature, maxTokens }: AIConfig) {
+  if (provider === 'kimi' || provider === 'minimax') {
+    return { max_completion_tokens: maxTokens, reasoning_effort: 'low' };
+  }
+  return { temperature, max_tokens: maxTokens };
+}
+
 export class AIProvider implements IAIProvider {
   private config: AIConfig;
   private logger?: Logger;
@@ -80,8 +91,7 @@ export class AIProvider implements IAIProvider {
             { role: 'system', content: systemPrompt },
             { role: 'user', content: userPrompt },
           ],
-          temperature: this.config.temperature,
-          max_tokens: this.config.maxTokens,
+          ...generationFields(this.config),
         }),
         signal: controller.signal,
       });
@@ -92,12 +102,19 @@ export class AIProvider implements IAIProvider {
       }
 
       const data = (await res.json()) as {
-        choices?: Array<{ message?: { content?: string } }>;
+        choices?: Array<{ message?: { content?: string | null }; finish_reason?: string }>;
         usage?: { total_tokens?: number };
         model?: string;
       };
 
-      const content = data.choices?.[0]?.message?.content ?? '';
+      const choice = data.choices?.[0];
+      const content = choice?.message?.content;
+      if (!content) {
+        // A model that reaches max_tokens while still thinking stops without an answer.
+        throw new Error(
+          `AI API error: no text in the answer (finish_reason: ${choice?.finish_reason})`,
+        );
+      }
       const tokensUsed = data.usage?.total_tokens ?? 0;
 
       return {

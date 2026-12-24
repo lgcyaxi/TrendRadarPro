@@ -86,7 +86,7 @@ export async function createMCPServer(configDir?: string): Promise<void> {
 
   const server = new McpServer({
     name: 'trendradar',
-    version: '0.1.1',
+    version: '0.1.2',
   });
 
   // ─── Tools: Data Query ───
@@ -288,7 +288,7 @@ export async function createMCPServer(configDir?: string): Promise<void> {
       const dates = storage.listDates();
       const info = storage.getStorageInfo();
       const status = {
-        version: '0.1.1',
+        version: '0.1.2',
         configDir: dir,
         storageBackend: config.storage.backend,
         dataDir: config.storage.local.dataDir,

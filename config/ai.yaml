@@ -1,11 +1,12 @@
 # AI analysis / translation (off by default). Put the key in env: TRENDRADAR_AI_API_KEY.
 provider: "deepseek"
-model: "deepseek-chat"
+model: "deepseek-flash"
 api_key: ""
-api_base: "https://api.deepseek.com/v1"
-timeout_ms: 30000
+api_base: "https://api.deepseek.com"
+# Current models think before they answer; max_tokens includes that part.
+timeout_ms: 180000
 temperature: 0.7
-max_tokens: 4096
+max_tokens: 16384
 
 analysis:
   enabled: false

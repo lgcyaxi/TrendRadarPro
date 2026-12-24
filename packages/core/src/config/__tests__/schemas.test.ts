@@ -89,7 +89,7 @@ describe('storageSchema', () => {
 describe('aiSchema', () => {
   it('applies defaults for empty input', () => {
     const result = aiSchema.parse({});
-    expect(result.model).toBe('deepseek-chat');
+    expect(result.model).toBe('deepseek-flash');
     expect(result.analysis.enabled).toBe(false);
     expect(result.translation.enabled).toBe(false);
   });

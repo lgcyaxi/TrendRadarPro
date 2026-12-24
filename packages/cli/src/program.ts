@@ -16,7 +16,7 @@ export function buildProgram(): Command {
   program
     .name('trendradar')
     .description('TrendRadarPro — Trending news monitor, analyzer, and reporter')
-    .version('0.1.1');
+    .version('0.1.2');
 
   registerBackupCommand(program);
   registerConfigCommand(program);

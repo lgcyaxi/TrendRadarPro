@@ -94,6 +94,37 @@ describe('AIProvider', () => {
     expect(requestBody.max_tokens).toBe(128);
   });
 
+  it('leaves the fixed temperature out for Kimi and asks for little thinking', async () => {
+    const fetchMock = vi.fn(async (_url: string, _init: RequestInit) =>
+      Response.json({ choices: [{ message: { content: 'AI analysis result' } }] }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    await new AIProvider(testConfig({ provider: 'kimi' })).analyze([]);
+
+    const requestBody = JSON.parse(String(fetchMock.mock.calls[0]?.[1].body));
+    expect(requestBody).toMatchObject({ max_completion_tokens: 128, reasoning_effort: 'low' });
+    expect(requestBody).not.toHaveProperty('temperature');
+    expect(requestBody).not.toHaveProperty('max_tokens');
+  });
+
+  it('reports an answer that ended before any text', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({
+          choices: [
+            { message: { content: '', reasoning_content: 'Thinking' }, finish_reason: 'length' },
+          ],
+        }),
+      ),
+    );
+
+    await expect(new AIProvider(testConfig()).analyze([])).rejects.toThrow(
+      'AI API error: no text in the answer (finish_reason: length)',
+    );
+  });
+
   it('surfaces non-2xx responses as AI API errors', async () => {
     vi.stubGlobal(
       'fetch',
