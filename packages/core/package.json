@@ -1,6 +1,6 @@
 {
   "name": "@trendradar/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "AGPL-3.0-only",
   "type": "module",
   "exports": {
@@ -18,22 +18,21 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@hono/node-server": "^1.13.0",
+    "@hono/node-server": "^2.1.13",
     "better-sqlite3": "^11.0.0",
     "dotenv": "^16.4.0",
     "hono": "^4.6.0",
     "juice": "^12.1.0",
-    "nodemailer": "^8.0.10",
+    "nodemailer": "^10.6.11",
     "pino": "^9.0.0",
     "rss-parser": "^3.13.0",
     "yaml": "^2.7.0",
-    "zod": "^3.24.0"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/better-sqlite3": "^7.6.0",
-    "@types/nodemailer": "^8.0.0",
-    "tsup": "^8.0.0",
+    "tsup": "^9.0.0",
     "typescript": "^5.7.0",
-    "vitest": "^3.0.0"
+    "vitest": "^4.1.12"
   }
 }

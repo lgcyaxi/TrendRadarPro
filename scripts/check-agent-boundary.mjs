@@ -12,8 +12,10 @@ const requiredPublicDocs = [
 const skippedDirectories = new Set([
   '.git',
   '.cache',
+  '.config',
   '.pnpm-store',
   '.vscode',
+  '.worktree',
   '.idea',
   'coverage',
   'dist',

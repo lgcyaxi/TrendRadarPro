@@ -48,7 +48,7 @@ export const platformsSchema = z.object({
       max_retries: z.number().int().nonnegative().default(2),
       sources: z.array(hotlistSourceSchema).default([]),
     })
-    .default({}),
+    .prefault({}),
   rss: z
     .object({
       enabled: z.boolean().default(true),
@@ -56,7 +56,7 @@ export const platformsSchema = z.object({
       request_interval_ms: z.number().int().nonnegative().default(1000),
       feeds: z.array(rssFeedSchema).default([]),
     })
-    .default({}),
+    .prefault({}),
 });
 
 // --- report.yaml ---
@@ -80,20 +80,20 @@ export const reportSchema = z.object({
       standalone: z.boolean().default(false),
       ai_analysis: z.boolean().default(false),
     })
-    .default({}),
+    .prefault({}),
   standalone: z
     .object({
       hotlist: z.boolean().default(false),
       rss: z.boolean().default(false),
     })
-    .default({}),
+    .prefault({}),
   weight: z
     .object({
       rank: z.number().min(0).max(1).default(0.4),
       frequency: z.number().min(0).max(1).default(0.3),
       hotness: z.number().min(0).max(1).default(0.3),
     })
-    .default({}),
+    .prefault({}),
   article_fetching: z
     .object({
       enabled: z.boolean().default(false),
@@ -103,7 +103,7 @@ export const reportSchema = z.object({
       max_body_bytes: z.number().int().positive().max(1_000_000).default(200_000),
       request_interval_ms: z.number().int().min(0).default(500),
     })
-    .default({}),
+    .prefault({}),
 });
 
 // --- storage.yaml ---
@@ -115,7 +115,7 @@ export const storageSchema = z.object({
       data_dir: z.string().default('./output/news'),
       retention_days: z.number().int().positive().default(30),
     })
-    .default({}),
+    .prefault({}),
 });
 
 // --- ai.yaml ---
@@ -148,14 +148,14 @@ export const aiSchema = z.object({
       include_standalone: z.boolean().default(false),
       schedule_cadence: z.enum(['once_daily', 'every_cycle']).default('once_daily'),
     })
-    .default({}),
+    .prefault({}),
   translation: z
     .object({
       enabled: z.boolean().default(false),
       language: z.string().default('zh-CN'),
       prompt_file: z.string().default('config/ai_translation_prompt.txt'),
     })
-    .default({}),
+    .prefault({}),
 });
 
 // --- notification.yaml ---
@@ -169,7 +169,7 @@ export const notificationSchema = z.object({
       max_rank: z.number().int().min(1).max(1000).default(10),
       max_items: z.number().int().min(1).max(10).default(3),
     })
-    .default({}),
+    .prefault({}),
   channels: z
     .object({
       feishu: z
@@ -177,32 +177,32 @@ export const notificationSchema = z.object({
           enabled: z.boolean().default(false),
           webhook_url: z.string().default(''),
         })
-        .default({}),
+        .prefault({}),
       dingtalk: z
         .object({
           enabled: z.boolean().default(false),
           webhook_url: z.string().default(''),
         })
-        .default({}),
+        .prefault({}),
       wechat: z
         .object({
           enabled: z.boolean().default(false),
           webhook_url: z.string().default(''),
         })
-        .default({}),
+        .prefault({}),
       telegram: z
         .object({
           enabled: z.boolean().default(false),
           bot_token: z.string().default(''),
           chat_id: z.string().default(''),
         })
-        .default({}),
+        .prefault({}),
       slack: z
         .object({
           enabled: z.boolean().default(false),
           webhook_url: z.string().default(''),
         })
-        .default({}),
+        .prefault({}),
       ntfy: z
         .object({
           enabled: z.boolean().default(false),
@@ -210,20 +210,20 @@ export const notificationSchema = z.object({
           topic: z.string().default(''),
           token: z.string().default(''),
         })
-        .default({}),
+        .prefault({}),
       bark: z
         .object({
           enabled: z.boolean().default(false),
           url: z.string().default(''),
         })
-        .default({}),
+        .prefault({}),
       webhook: z
         .object({
           enabled: z.boolean().default(false),
           webhook_url: z.string().default(''),
           payload_template: z.string().default('{"title": "{title}", "content": "{content}"}'),
         })
-        .default({}),
+        .prefault({}),
       email: z
         .object({
           enabled: z.boolean().default(false),
@@ -235,14 +235,14 @@ export const notificationSchema = z.object({
           from: z.string().default(''),
           to: z.string().default(''),
         })
-        .default({}),
+        .prefault({}),
     })
-    .default({}),
+    .prefault({}),
   batch: z
     .object({
       send_interval_ms: z.number().int().nonnegative().default(1000),
     })
-    .default({}),
+    .prefault({}),
 });
 
 // --- timeline.yaml ---
@@ -268,7 +268,7 @@ export const timelineSchema = z.object({
 export const pluginEntrySchema = z.object({
   package: z.string(),
   enable: z.array(z.string()).optional(),
-  config: z.record(z.unknown()).optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const pluginsSchema = z.object({

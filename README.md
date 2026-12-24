@@ -59,7 +59,7 @@ docker compose up -d --build
 
 ### 本地 Node.js 22
 
-安装 Node.js 22、Corepack 和 pnpm，在源码根目录执行：
+安装 Node.js 22（22.18 或更新的 22.x）、Corepack 和 pnpm，在源码根目录执行：
 
 ```bash
 corepack enable

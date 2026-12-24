@@ -23,7 +23,7 @@ Docker/NAS 可使用 WebDAV 做异地 SQLite 备份：配置[备份环境变量]
 镜像发布在 `ghcr.io/lgcyaxi/trendradarpro`，支持 amd64 和 arm64。取得源码中的 `config/` 和 `docker/compose.image.yml`，在源码根目录执行：
 
 ```bash
-export TRENDRADAR_IMAGE=ghcr.io/lgcyaxi/trendradarpro:latest # 或固定版本，如 :v0.1.0
+export TRENDRADAR_IMAGE=ghcr.io/lgcyaxi/trendradarpro:latest # 或固定版本，如 :v0.1.1
 export TRENDRADAR_API_TOKEN="$(openssl rand -hex 32)"
 docker compose -p trendradar-image -f docker/compose.image.yml up -d
 ```
@@ -32,7 +32,7 @@ docker compose -p trendradar-image -f docker/compose.image.yml up -d
 
 ## 本地 Node.js 22
 
-在源码根目录执行：
+需要 22.18 或更新的 22.x，这是构建工具 tsup 9 的要求。在源码根目录执行：
 
 ```bash
 corepack enable

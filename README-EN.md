@@ -59,7 +59,7 @@ In the same terminal, open the review dashboard at `http://127.0.0.1:3000/?token
 
 ### Local Node.js 22
 
-Install Node.js 22, Corepack and pnpm, then run from the source root:
+Install Node.js 22 (22.18 or a later 22.x), Corepack and pnpm, then run from the source root:
 
 ```bash
 corepack enable

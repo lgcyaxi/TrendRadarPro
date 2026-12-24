@@ -1,4 +1,4 @@
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import BetterSqlite3 from 'better-sqlite3';
@@ -9,7 +9,7 @@ import { NewsRepository } from '../news-repository.js';
 import { RSSRepository } from '../rss-repository.js';
 import { SCHEMA } from '../schemas.js';
 
-const TEST_DIR = join(tmpdir(), 'trendradar-storage-test');
+const TEST_DIR = mkdtempSync(join(tmpdir(), 'trendradar-storage-'));
 
 beforeEach(() => {
   rmSync(TEST_DIR, { recursive: true, force: true });

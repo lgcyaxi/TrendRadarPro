@@ -1,6 +1,6 @@
 {
   "name": "@trendradar/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "AGPL-3.0-only",
   "type": "module",
   "bin": {
@@ -21,8 +21,8 @@
     "pino": "^9.0.0"
   },
   "devDependencies": {
-    "tsup": "^8.0.0",
+    "tsup": "^9.0.0",
     "typescript": "^5.7.0",
-    "vitest": "^3.0.0"
+    "vitest": "^4.1.12"
   }
 }

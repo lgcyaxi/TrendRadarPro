@@ -86,7 +86,7 @@ export async function createMCPServer(configDir?: string): Promise<void> {
 
   const server = new McpServer({
     name: 'trendradar',
-    version: '0.1.0',
+    version: '0.1.1',
   });
 
   // ─── Tools: Data Query ───
@@ -288,7 +288,7 @@ export async function createMCPServer(configDir?: string): Promise<void> {
       const dates = storage.listDates();
       const info = storage.getStorageInfo();
       const status = {
-        version: '0.1.0',
+        version: '0.1.1',
         configDir: dir,
         storageBackend: config.storage.backend,
         dataDir: config.storage.local.dataDir,
@@ -352,7 +352,7 @@ export async function createMCPServer(configDir?: string): Promise<void> {
     {
       description:
         'Validate a configuration section patch and preview the proposed values without writing. Secret fields are forbidden.',
-      inputSchema: { section: sections, values: z.record(z.unknown()) },
+      inputSchema: { section: sections, values: z.record(z.string(), z.unknown()) },
     },
     async ({ section, values }) => {
       if (containsSecret(values)) return secretDenied();
@@ -374,7 +374,7 @@ export async function createMCPServer(configDir?: string): Promise<void> {
     {
       description:
         'Apply a validated section patch when TRENDRADAR_MCP_CONFIG_WRITE=1. Changes are atomic and take effect after restart; secret fields are forbidden.',
-      inputSchema: { section: sections, values: z.record(z.unknown()) },
+      inputSchema: { section: sections, values: z.record(z.string(), z.unknown()) },
     },
     async ({ section, values }) => {
       if (containsSecret(values)) return secretDenied();

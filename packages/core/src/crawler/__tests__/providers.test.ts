@@ -33,7 +33,7 @@ vi.mock('../../net/safe-fetch.js', () => ({
 }));
 
 describe('NewsNowProvider', () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it('builds the correct URL and maps items', async () => {
     const provider = new NewsNowProvider('nn-hosted', 'https://newsnow.example.com');
@@ -90,7 +90,7 @@ describe('NewsNowProvider', () => {
 });
 
 describe('OmniTrendsProvider', () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => vi.clearAllMocks());
 
   it('builds the correct URL and maps items', async () => {
     const provider = new OmniTrendsProvider('ot-local', 'http://localhost:20193');

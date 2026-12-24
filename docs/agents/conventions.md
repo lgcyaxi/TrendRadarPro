@@ -35,6 +35,6 @@ Open this file when choosing names, paths, documentation, or version behavior.
 
 ## Known issues
 
-- Node.js 22 is required; Node 26 currently fails to compile the pinned native SQLite dependency.
+- Node.js 22 is required, 22.18 or later because tsup 9 asks for it; Node 26 currently fails to compile the pinned native SQLite dependency.
 - Complete workspace tests require a prior workspace build.
 - Full-repository Biome cleanup is intentionally separate from scoped changes.
